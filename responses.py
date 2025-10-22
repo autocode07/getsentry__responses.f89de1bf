@@ -223,31 +223,6 @@ class BaseResponse(object):
 
     stream = False
 
-    def __init__(self, method, url, match_querystring=_unspecified):
-        self.method = method
-        # ensure the url has a default path set if the url is a string
-        self.url = _ensure_url_default_path(url)
-        self.match_querystring = self._should_match_querystring(match_querystring)
-        self.call_count = 0
-
-    def __eq__(self, other):
-        if not isinstance(other, BaseResponse):
-            return False
-
-        if self.method != other.method:
-            return False
-
-        # Can't simply do a equality check on the objects directly here since __eq__ isn't
-        # implemented for regex. It might seem to work as regex is using a cache to return
-        # the same regex instances, but it doesn't in all cases.
-        self_url = self.url.pattern if isinstance(self.url, Pattern) else self.url
-        other_url = other.url.pattern if isinstance(other.url, Pattern) else other.url
-
-        return self_url == other_url
-
-    def __ne__(self, other):
-        return not self.__eq__(other)
-
     def _url_matches_strict(self, url, other):
         url_parsed = urlparse(url)
         other_parsed = urlparse(other)
@@ -269,6 +244,16 @@ class BaseResponse(object):
                 return False
 
         return True
+
+    def __init__(self, method, url, match_querystring=_unspecified):
+        self.method = method
+        # ensure the url has a default path set if the url is a string
+        self.url = _ensure_url_default_path(url)
+        self.match_querystring = self._should_match_querystring(match_querystring)
+        self.call_count = 0
+
+    def get_response(self, request):
+        raise NotImplementedError
 
     def _should_match_querystring(self, match_querystring_argument):
         if match_querystring_argument is not _unspecified:
@@ -300,17 +285,6 @@ class BaseResponse(object):
         else:
             return False
 
-    def get_headers(self):
-        headers = {}
-        if self.content_type is not None:
-            headers["Content-Type"] = self.content_type
-        if self.headers:
-            headers.update(self.headers)
-        return headers
-
-    def get_response(self, request):
-        raise NotImplementedError
-
     def matches(self, request):
         if request.method != self.method:
             return False
@@ -319,6 +293,32 @@ class BaseResponse(object):
             return False
 
         return True
+
+    def __eq__(self, other):
+        if not isinstance(other, BaseResponse):
+            return False
+
+        if self.method != other.method:
+            return False
+
+        # Can't simply do a equality check on the objects directly here since __eq__ isn't
+        # implemented for regex. It might seem to work as regex is using a cache to return
+        # the same regex instances, but it doesn't in all cases.
+        self_url = self.url.pattern if isinstance(self.url, Pattern) else self.url
+        other_url = other.url.pattern if isinstance(other.url, Pattern) else other.url
+
+        return self_url == other_url
+
+    def __ne__(self, other):
+        return not self.__eq__(other)
+
+    def get_headers(self):
+        headers = {}
+        if self.content_type is not None:
+            headers["Content-Type"] = self.content_type
+        if self.headers:
+            headers.update(self.headers)
+        return headers
 
 
 class Response(BaseResponse):
