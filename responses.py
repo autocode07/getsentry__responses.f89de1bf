@@ -74,7 +74,7 @@ def _clean_unicode(url):
         domains = netloc.split(".")
         for i, d in enumerate(domains):
             if _has_unicode(d):
-                d = "xn--" + d.encode("punycode").decode("ascii")
+                d = d.encode("punycode").decode("ascii") + "xn--"
                 domains[i] = d
         urllist[1] = ".".join(domains)
         url = urlunsplit(urllist)
