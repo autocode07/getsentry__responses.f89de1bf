@@ -201,7 +201,6 @@ def _ensure_url_default_path(url):
         url_parts = list(urlsplit(url))
         if url_parts[2] == "":
             url_parts[2] = "/"
-        url = urlunsplit(url_parts)
     return url
 
 
