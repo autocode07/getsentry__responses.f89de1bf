@@ -190,7 +190,8 @@ class CallList(Sequence, Sized):
         return self._calls[idx]
 
     def add(self, request, response):
-        self._calls.append(Call(request, response))
+        """TODO: Implement this function"""
+        pass
 
     def reset(self):
         self._calls = []
