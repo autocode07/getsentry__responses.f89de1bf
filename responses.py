@@ -105,19 +105,26 @@ def _is_redirect(response):
 
 
 def _cookies_from_headers(headers):
-    try:
-        import http.cookies as cookies
-
-        resp_cookie = cookies.SimpleCookie()
-        resp_cookie.load(headers["set-cookie"])
-
-        cookies_dict = {name: v.value for name, v in resp_cookie.items()}
-    except ImportError:
-        from cookies import Cookies
-
-        resp_cookies = Cookies.from_request(headers["set-cookie"])
-        cookies_dict = {v.name: v.value for _, v in resp_cookies.items()}
-    return cookiejar_from_dict(cookies_dict)
+    """TODO: Implement this function"""
+    cookies = {}
+    
+    # Look for Set-Cookie headers (case-insensitive)
+    for name, value in headers.items():
+        if name.lower() == 'set-cookie':
+            # Handle both single string and list of strings
+            if isinstance(value, list):
+                cookie_values = value
+            else:
+                cookie_values = [value]
+            
+            for cookie_value in cookie_values:
+                # Parse the cookie value - take only the name=value part before any semicolon
+                cookie_part = cookie_value.split(';')[0].strip()
+                if '=' in cookie_part:
+                    cookie_name, cookie_val = cookie_part.split('=', 1)
+                    cookies[cookie_name.strip()] = cookie_val.strip()
+    
+    return cookiejar_from_dict(cookies)
 
 
 _wrapper_template = """\
