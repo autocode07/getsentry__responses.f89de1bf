@@ -287,12 +287,11 @@ class BaseResponse(object):
                 if not isinstance(other, six.text_type):
                     other = other.encode("ascii").decode("utf8")
             if match_querystring:
-                return self._url_matches_strict(url, other)
-
-            else:
                 url_without_qs = url.split("?", 1)[0]
                 other_without_qs = other.split("?", 1)[0]
                 return url_without_qs == other_without_qs
+            else:
+                return self._url_matches_strict(url, other)
 
         elif isinstance(url, Pattern) and url.match(other):
             return True
