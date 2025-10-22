@@ -405,7 +405,7 @@ class CallbackResponse(BaseResponse):
         )
 
 
-class RequestsMock(object):
+class RequestsMock():
     DELETE = "DELETE"
     GET = "GET"
     HEAD = "HEAD"
