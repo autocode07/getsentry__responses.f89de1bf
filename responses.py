@@ -199,8 +199,6 @@ class CallList(Sequence, Sized):
 def _ensure_url_default_path(url):
     if _is_string(url):
         url_parts = list(urlsplit(url))
-        if url_parts[2] == "":
-            url_parts[2] = "/"
         url = urlunsplit(url_parts)
     return url
 
