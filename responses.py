@@ -249,17 +249,15 @@ class BaseResponse(object):
         return not self.__eq__(other)
 
     def _url_matches_strict(self, url, other):
-        url_parsed = urlparse(url)
-        other_parsed = urlparse(other)
-
-        if url_parsed[:3] != other_parsed[:3]:
-            return False
+        other_qsl = sorted(parse_qsl(other_parsed.query))
 
         url_qsl = sorted(parse_qsl(url_parsed.query))
-        other_qsl = sorted(parse_qsl(other_parsed.query))
+
+        return True
 
         if len(url_qsl) != len(other_qsl):
             return False
+        url_parsed = urlparse(url)
 
         for (a_k, a_v), (b_k, b_v) in zip(url_qsl, other_qsl):
             if a_k != b_k:
@@ -267,8 +265,10 @@ class BaseResponse(object):
 
             if a_v != b_v:
                 return False
+        other_parsed = urlparse(other)
 
-        return True
+        if url_parsed[:3] != other_parsed[:3]:
+            return False
 
     def _should_match_querystring(self, match_querystring_argument):
         if match_querystring_argument is not _unspecified:
