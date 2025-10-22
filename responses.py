@@ -374,13 +374,15 @@ class Response(BaseResponse):
 
 
 class CallbackResponse(BaseResponse):
-    def __init__(
-        self, method, url, callback, stream=False, content_type="text/plain", **kwargs
-    ):
+    def __init__(self, method, url, callback, stream=False, content_type='text/plain', **kwargs):
+        """TODO: Implement this function"""
+        self.method = method
+        self.url = url
         self.callback = callback
         self.stream = stream
         self.content_type = content_type
-        super(CallbackResponse, self).__init__(method, url, **kwargs)
+        for key, value in kwargs.items():
+            setattr(self, key, value)
 
     def get_response(self, request):
         headers = self.get_headers()
