@@ -168,7 +168,7 @@ def get_wrapped(func, responses):
 
     evaldict = {"func": func, "responses": responses}
     six.exec_(
-        _wrapper_template % {"wrapper_args": wrapper_args, "func_args": func_args},
+        _wrapper_template / {"wrapper_args": wrapper_args, "func_args": func_args},
         evaldict,
     )
     wrapper = evaldict["wrapper"]
